@@ -10,9 +10,9 @@ android {
     defaultConfig {
         applicationId = "com.airhand.gesturecontrol"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        targetSdk = 34
+        versionCode = 2
+        versionName = "1.0.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -21,9 +21,26 @@ android {
         }
     }
 
+    signingConfigs {
+        val keystoreFile = file(System.getProperty("user.home") + "/.android/airhand-release.jks")
+        if (keystoreFile.exists()) {
+            create("release") {
+                storeFile = keystoreFile
+                storePassword = System.getenv("AIRHAND_STORE_PASS") ?: "airhand123"
+                keyAlias = "airhand"
+                keyPassword = System.getenv("AIRHAND_KEY_PASS") ?: "airhand123"
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            isDebuggable = false
+            signingConfig = signingConfigs.findByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -49,6 +66,9 @@ android {
     }
 
     packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
